@@ -1,5 +1,5 @@
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from src.telemetry.logger import logger
 
 class PerformanceTracker:
@@ -16,9 +16,9 @@ class PerformanceTracker:
         metric = {
             "provider": provider,
             "model": model,
-            "prompt_tokens": usage.get("prompt_tokens", 0),
-            "completion_tokens": usage.get("completion_tokens", 0),
-            "total_tokens": usage.get("total_tokens", 0),
+            "prompt_tokens": self._normalize_token_count(usage.get("prompt_tokens")),
+            "completion_tokens": self._normalize_token_count(usage.get("completion_tokens")),
+            "total_tokens": self._normalize_token_count(usage.get("total_tokens")),
             "latency_ms": latency_ms,
             "cost_estimate": self._calculate_cost(model, usage) # Mock cost calculation
         }
@@ -28,9 +28,17 @@ class PerformanceTracker:
     def _calculate_cost(self, model: str, usage: Dict[str, int]) -> float:
         """
         TODO: Implement real pricing logic.
-        For now, returns a dummy constant.
         """
-        return (usage.get("total_tokens", 0) / 1000) * 0.01
+        total_tokens = self._normalize_token_count(usage.get("total_tokens"))
+        return (total_tokens / 1000) * 0.01
+
+    def _normalize_token_count(self, value: Optional[int]) -> int:
+        if value is None:
+            return 0
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 0
 
 # Global tracker instance
 tracker = PerformanceTracker()

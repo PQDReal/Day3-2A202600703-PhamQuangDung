@@ -1,8 +1,8 @@
-import time
+import importlib
 import os
+import time
 from typing import Dict, Any, Optional, Generator
-from llama_cpp import Llama
-from src.core.llm_provider import LLMProvider
+from .llm_provider import LLMProvider
 
 class LocalProvider(LLMProvider):
     """
@@ -21,6 +21,14 @@ class LocalProvider(LLMProvider):
         
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model file not found at {model_path}. Please download it first.")
+
+        try:
+            llama_cpp = importlib.import_module("llama_cpp")
+            Llama = getattr(llama_cpp, "Llama")
+        except ModuleNotFoundError as exc:
+            raise ModuleNotFoundError(
+                "llama_cpp is required for LocalProvider. Install it with 'pip install llama-cpp-python'."
+            ) from exc
 
         # n_threads=None will use all available cores
         self.llm = Llama(

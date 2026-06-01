@@ -1,7 +1,7 @@
 import time
 from typing import Dict, Any, Optional, Generator
 from openai import OpenAI
-from src.core.llm_provider import LLMProvider
+from .llm_provider import LLMProvider
 
 class OpenAIProvider(LLMProvider):
     def __init__(self, model_name: str = "gpt-4o", api_key: Optional[str] = None):
@@ -26,10 +26,11 @@ class OpenAIProvider(LLMProvider):
 
         # Extraction from OpenAI response
         content = response.choices[0].message.content
+        usage_obj = getattr(response, "usage", None)
         usage = {
-            "prompt_tokens": response.usage.prompt_tokens,
-            "completion_tokens": response.usage.completion_tokens,
-            "total_tokens": response.usage.total_tokens
+            "prompt_tokens": getattr(usage_obj, "prompt_tokens", None),
+            "completion_tokens": getattr(usage_obj, "completion_tokens", None),
+            "total_tokens": getattr(usage_obj, "total_tokens", None),
         }
 
         return {
